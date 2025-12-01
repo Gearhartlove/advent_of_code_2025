@@ -54,35 +54,33 @@ defmodule AdventOfCode.Days.Day1 do
   end
 
   defp solve_part_1(parsed_input) do
-    acc =
-      Enum.reduce(parsed_input, %{count: 0, dial: 50}, fn instruction, acc ->
-        %{
-          direction: direction,
-          amount: amount
-        } = parse_instruction(instruction)
+    Enum.reduce(parsed_input, %{count: 0, dial: 50}, fn instruction, acc ->
+      %{
+        direction: direction,
+        amount: amount
+      } = parse_instruction(instruction)
 
-        new_dial =
-          case direction do
-            "L" ->
-              turn_dial(acc.dial, -amount)
+      new_dial =
+        case direction do
+          "L" ->
+            turn_dial(acc.dial, -amount)
 
-            "R" ->
-              turn_dial(acc.dial, amount)
-
-            _ ->
-              throw("Unexpected direction: [#{direction}]")
-          end
-
-        case new_dial do
-          0 ->
-            %{acc | dial: new_dial, count: acc.count + 1}
+          "R" ->
+            turn_dial(acc.dial, amount)
 
           _ ->
-            %{acc | dial: new_dial}
+            throw("Unexpected direction: [#{direction}]")
         end
-      end)
 
-    acc.count
+      case new_dial do
+        0 ->
+          %{acc | dial: new_dial, count: acc.count + 1}
+
+        _ ->
+          %{acc | dial: new_dial}
+      end
+    end)
+    |> then(& &1.count)
   end
 
   defp solve_part_2(_parsed_input) do
