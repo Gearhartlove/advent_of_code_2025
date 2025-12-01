@@ -41,3 +41,4 @@ Run tests for a specific day:
 mix test test/advent_of_code/days/day_1_test.exs
 ```
 
+# advent_of_code_2025
