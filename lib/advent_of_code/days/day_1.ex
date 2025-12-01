@@ -27,9 +27,62 @@ defmodule AdventOfCode.Days.Day1 do
     |> String.split("\n")
   end
 
-  defp solve_part_1(_parsed_input) do
-    # TODO: Implement solution for part 1
-    nil
+  @max 100
+  def turn_dial(dial, amount) do
+    # turning the max amount is repetitive and unnecesary
+    amount = rem(amount, @max)
+    new_dial = dial + amount
+
+    if new_dial < 0 do
+      new_dial + @max
+    else
+      rem(new_dial, @max)
+    end
+  end
+
+  def parse_instruction(instruction) do
+    [direction | amount] = String.to_charlist(instruction)
+
+    direction = List.to_string([direction])
+
+    amount =
+      amount
+      |> to_string()
+      |> String.to_integer()
+
+    %{direction: direction, amount: amount}
+  end
+
+  defp solve_part_1(parsed_input) do
+    acc =
+      Enum.reduce(parsed_input, %{count: 0, dial: 50}, fn instruction, acc ->
+        %{
+          direction: direction,
+          amount: amount
+        } = parse_instruction(instruction)
+
+        new_dial =
+          case direction do
+            "L" ->
+              turn_dial(acc.dial, -amount)
+
+            "R" ->
+              turn_dial(acc.dial, amount)
+
+            _ ->
+              throw("Unexpected direction: [#{direction}]")
+          end
+
+        case new_dial do
+          0 ->
+            %{acc | dial: new_dial, count: acc.count + 1}
+
+          _ ->
+            %{acc | dial: new_dial}
+        end
+      end)
+
+    acc.count
   end
 
   defp solve_part_2(_parsed_input) do
